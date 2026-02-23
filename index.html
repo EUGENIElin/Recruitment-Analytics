@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Recruitment Analytics | SSD/FTL Talent Acquisition Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1117;
+    --surface2: #161b22;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --text-dim: #3d444d;
+    --glow: rgba(0, 212, 255, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── GRID LINES ── */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .nav-logo span {
+    color: var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .lang-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    cursor: pointer;
+  }
+
+  .lang-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lang-btn.active {
+    background: var(--accent);
+    color: #000;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 40px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    z-index: 1;
+  }
+
+  .hero-content { max-width: 760px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 999px;
+    padding: 6px 16px;
+    margin-bottom: 32px;
+    background: rgba(0,212,255,0.05);
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 6vw, 76px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 .line2 { color: var(--accent); }
+  .hero h1 .line3 { color: var(--text-muted); font-weight: 600; }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 48px;
+    max-width: 560px;
+  }
+
+  .hero-metrics {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 48px;
+  }
+
+  .hero-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .metric-val.accent { color: var(--accent); }
+  .metric-val.green { color: var(--accent3); }
+  .metric-val.amber { color: var(--accent4); }
+
+  .metric-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 12px 28px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px rgba(0,212,255,0.3);
+  }
+
+  .btn-ghost {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    padding: 12px 28px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Floating glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.3;
+  }
+
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: var(--accent);
+    top: -200px; right: -200px;
+    opacity: 0.06;
+  }
+
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: var(--accent2);
+    bottom: 20%; left: -100px;
+    opacity: 0.08;
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .section-header {
+    margin-bottom: 60px;
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  .section-desc {
+    margin-top: 16px;
+    color: var(--text-muted);
+    font-size: 16px;
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 40px;
+  }
+
+  /* ── EXECUTIVE SUMMARY ── */
+  #summary {
+    padding: 100px 0;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    padding: 40px;
+  }
+
+  .summary-card.full-width {
+    grid-column: 1 / -1;
+    background: var(--surface2);
+  }
+
+  .card-icon {
+    font-size: 24px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+  }
+
+  .card-body {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    margin-top: 8px;
+  }
+
+  .result-item {}
+
+  .result-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .result-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  /* ── INDUSTRY LANDSCAPE ── */
+  #landscape {
+    padding: 100px 0;
+  }
+
+  .landscape-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .salary-tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .tier {
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--surface);
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .tier:hover { background: var(--surface2); }
+
+  .tier-1 { border-left-color: var(--text-dim); }
+  .tier-2 { border-left-color: var(--accent4); }
+  .tier-3 { border-left-color: var(--accent3); }
+
+  .tier-level {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    width: 60px;
+    flex-shrink: 0;
+  }
+
+  .tier-info { flex: 1; }
+
+  .tier-name {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .tier-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .tier-salary {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .tier-salary .annual {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  /* talent flow visualization */
+  .flow-chart {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+  }
+
+  .flow-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+  }
+
+  .flow-node {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .flow-node-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .flow-node-text .name {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .flow-node-text .detail {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .flow-pct {
+    font-family: 'Syne', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  .flow-arrow {
+    text-align: center;
+    color: var(--accent);
+    font-size: 20px;
+    line-height: 1;
+    margin: 4px 0;
+  }
+
+  .competitor-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  .chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: var(--surface2);
+  }
+
+  /* ── METHODOLOGY ── */
+  #methodology {
+    padding: 100px 0;
+  }
+
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+
+  .phase-card {
+    background: var(--surface);
+    padding: 40px 32px;
+    position: relative;
+  }
+
+  .phase-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+  }
+
+  .phase-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .phase-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .phase-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: 4px;
+    border-left: 2px solid var(--accent);
+  }
+
+  /* Sourcing matrix */
+  .channel-matrix {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .matrix-header {
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr 1.2fr;
+    padding: 16px 32px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .matrix-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .matrix-row {
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr 1.2fr;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+
+  .matrix-row:hover { background: rgba(255,255,255,0.02); }
+  .matrix-row:last-child { border-bottom: none; }
+
+  .channel-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .channel-icon {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .ch-name { font-size: 14px; font-weight: 500; }
+  .ch-sub { font-size: 11px; color: var(--text-muted); }
+
+  .matrix-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+  }
+
+  .rate-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rate-bar {
+    height: 4px;
+    border-radius: 99px;
+    background: var(--surface2);
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .rate-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .rate-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    width: 40px;
+    text-align: right;
+  }
+
+  /* ── DASHBOARD ── */
+  #dashboard {
+    padding: 100px 0;
+  }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+
+  .dash-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    transition: border-color 0.2s;
+  }
+
+  .dash-card:hover { border-color: rgba(0,212,255,0.2); }
+
+  .dash-card.col-4 { grid-column: span 4; }
+  .dash-card.col-6 { grid-column: span 6; }
+  .dash-card.col-8 { grid-column: span 8; }
+  .dash-card.col-12 { grid-column: span 12; }
+
+  .dash-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .dash-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .dash-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .dash-trend {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+
+  .trend-up { color: var(--accent3); background: rgba(16,185,129,0.1); }
+  .trend-down { color: #f87171; background: rgba(248,113,113,0.1); }
+
+  /* Funnel chart */
+  .funnel { padding: 8px 0; }
+
+  .funnel-step {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .funnel-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .funnel-bar-wrap {
+    flex: 1;
+    height: 28px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .funnel-bar {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .funnel-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    width: 36px;
+    text-align: right;
+    color: var(--text-muted);
+  }
+
+  /* Skills heatmap */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .skill-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .skill-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .skill-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .skill-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .skill-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .skill-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Geo distribution */
+  .geo-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .geo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .geo-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 120px;
+    flex-shrink: 0;
+  }
+
+  .geo-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .geo-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), rgba(0,212,255,0.3));
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .geo-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 36px;
+    text-align: right;
+  }
+
+  /* ROI comparison */
+  .roi-compare {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+  }
+
+  .roi-bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .roi-bar-outer {
+    width: 100%;
+    height: 120px;
+    background: var(--surface2);
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .roi-bar-inner {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    transition: height 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .roi-bar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .roi-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: -0.5px;
+  }
+
+  /* ── BUSINESS IMPACT ── */
+  #impact {
+    padding: 100px 0;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .impact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .impact-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .impact-card.financial::after { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .impact-card.efficiency::after { background: linear-gradient(90deg, var(--accent), transparent); }
+  .impact-card.quality::after { background: linear-gradient(90deg, var(--accent4), transparent); }
+  .impact-card.strategy::after { background: linear-gradient(90deg, var(--accent2), transparent); }
+
+  .impact-icon { font-size: 28px; margin-bottom: 16px; display: block; }
+
+  .impact-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 20px;
+  }
+
+  .impact-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .impact-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .impact-stat:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* strategy assets */
+  .strategy-card-full {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    grid-column: 1 / -1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .strategy-card-full::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), transparent);
+  }
+
+  .assets-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .asset-item {
+    padding: 20px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .asset-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .asset-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── METHODOLOGY SOP ── */
+  #sop {
+    padding: 100px 0;
+  }
+
+  .sop-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .sop-step {
+    background: var(--surface);
+    padding: 40px 32px;
+    position: relative;
+  }
+
+  .sop-step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -4px;
+    color: var(--surface2);
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .sop-step-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .sop-step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+  }
+
+  .sop-step-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .sop-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sop-bullet {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+    line-height: 1.5;
+  }
+
+  .applicable-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  .app-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 6px 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+
+  /* ── TESTIMONIALS ── */
+  #social {
+    padding: 100px 0;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .testimonial-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    position: relative;
+  }
+
+  .quote-mark {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.2;
+    margin-bottom: 8px;
+  }
+
+  .quote-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .quote-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .author-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .author-info .name {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .author-info .role {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .linkedin-badges {
+    margin-top: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .badge-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+
+  .li-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--surface2);
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .li-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 48px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+  }
+
+  .footer-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stagger-1 { transition-delay: 0.1s; }
+  .stagger-2 { transition-delay: 0.2s; }
+  .stagger-3 { transition-delay: 0.3s; }
+  .stagger-4 { transition-delay: 0.4s; }
+
+  /* counter animation */
+  .count-up { display: inline; }
+
+  /* ── LANG SWITCH ── */
+  [data-zh] { display: none; }
+  body.zh [data-en] { display: none; }
+  body.zh [data-zh] { display: block; }
+  body.zh span[data-zh] { display: inline; }
+  body.zh span[data-en] { display: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 20px 60px; }
+    .container { padding: 0 20px; }
+    .hero-metrics { gap: 24px; flex-wrap: wrap; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: repeat(2, 1fr); }
+    .landscape-grid { grid-template-columns: 1fr; }
+    .phase-grid { grid-template-columns: 1fr; }
+    .dash-card.col-4,
+    .dash-card.col-6,
+    .dash-card.col-8 { grid-column: span 12; }
+    .impact-grid { grid-template-columns: 1fr; }
+    .sop-steps { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .assets-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .divider { margin: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">Recruitment<span> Analytics</span></div>
+  <ul class="nav-links">
+    <li><a href="#summary" data-en>Overview</a><a href="#summary" data-zh style="display:none">概覽</a></li>
+    <li><a href="#landscape" data-en>Landscape</a><a href="#landscape" data-zh style="display:none">市場</a></li>
+    <li><a href="#methodology" data-en>Methodology</a><a href="#methodology" data-zh style="display:none">方法論</a></li>
+    <li><a href="#dashboard" data-en>Dashboard</a><a href="#dashboard" data-zh style="display:none">儀表板</a></li>
+    <li><a href="#impact" data-en>Impact</a><a href="#impact" data-zh style="display:none">成果</a></li>
+    <li><a href="#sop" data-en>SOP</a><a href="#sop" data-zh style="display:none">方法論SOP</a></li>
+  </ul>
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btn-zh" onclick="setLang('zh')">中文</button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span data-en>SSD / FTL Firmware • Recruitment Analytics Case Study</span>
+      <span data-zh>SSD / FTL 韌體 • 招聘分析實戰案例</span>
+    </div>
+
+    <h1>
+      <span class="line1" data-en>Talent Acquisition</span>
+      <span class="line1" data-zh>人才獲取</span><br>
+      <span class="line2" data-en>in Scarce Markets</span>
+      <span class="line2" data-zh>稀缺市場突破</span><br>
+      <span class="line3" data-en>Data-Driven.</span>
+      <span class="line3" data-zh>數據驅動.</span>
+    </h1>
+
+    <p class="hero-sub" data-en>
+      How a structured analytical approach cracked an extremely scarce talent market
+      and delivered 4 successful hires — at 67% conversion, 13× the industry benchmark.
+    </p>
+    <p class="hero-sub" data-zh>
+      如何透過系統化的數據分析方法，突破市場存量極度稀缺的困境，實現67%轉化率、13倍行業基準的招聘成效。
+    </p>
+
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <span class="metric-val accent" data-count="180">0</span>
+        <span class="metric-label" data-en>Revenue NT$ (万)</span>
+        <span class="metric-label" data-zh>業績 NT$ (萬)</span>
+      </div>
+      <div class="hero-metric">
+        <span class="metric-val green" data-count="67">0</span>
+        <span class="metric-label" data-en>Hire Conversion Rate %</span>
+        <span class="metric-label" data-zh>核心人才轉化率 %</span>
+      </div>
+      <div class="hero-metric">
+        <span class="metric-val amber" data-count="72">0</span>
+        <span class="metric-label" data-en>Faster Than Headhunters %</span>
+        <span class="metric-label" data-zh>效率超越獵頭 %</span>
+      </div>
+      <div class="hero-metric">
+        <span class="metric-val" data-count="108">0</span>
+        <span class="metric-label" data-en>Candidates Screened</span>
+        <span class="metric-label" data-zh>篩選候選人數</span>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a href="#dashboard" class="btn-primary" data-en>↓ View Dashboard</a>
+      <a href="#dashboard" class="btn-primary" data-zh>↓ 查看儀表板</a>
+      <a href="#methodology" class="btn-ghost" data-en>Explore Methodology →</a>
+      <a href="#methodology" class="btn-ghost" data-zh>探索方法論 →</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── EXECUTIVE SUMMARY ── -->
+<section id="summary">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-tag" data-en>01 — Executive Summary</span>
+      <span class="section-tag" data-zh>01 — 執行摘要</span>
+      <h2 class="section-title" data-en>From Zero to NT$1.8M<br>in 17 Weeks</h2>
+      <h2 class="section-title" data-zh>17週內 零到<br>NT$180萬業績</h2>
+      <p class="section-desc" data-en>
+        A leading Taiwan DRAM solutions provider needed to fill 4 critical firmware roles — in a talent pool of under 50 professionals nationally. Traditional channels returned zero results.
+      </p>
+      <p class="section-desc" data-zh>
+        台灣DRAM解決方案領導廠商需要填補4個關鍵韌體職缺。全台不足50位合格候選人，傳統渠道轉化率歸零。
+      </p>
+    </div>
+
+    <div class="summary-grid fade-in stagger-1">
+      <div class="summary-card">
+        <span class="card-icon">🎯</span>
+        <h3 class="card-title" data-en>The Challenge</h3>
+        <h3 class="card-title" data-zh>核心挑戰</h3>
+        <p class="card-body" data-en>
+          SSD/FTL firmware engineers represent one of Taiwan's most constrained talent pools. Job boards returned 0 conversions across 88 applications. LinkedIn Boolean search hit a wall. The market is extremely scarce — and the top candidates simply don't browse job listings.
+        </p>
+        <p class="card-body" data-zh>
+          SSD/FTL韌體工程師是台灣市場存量極度稀缺的技術人才。104職缺網88份投遞零轉化，LinkedIn搜尋完全失效。這類頂尖人才根本不看職缺列表。
+        </p>
+      </div>
+      <div class="summary-card">
+        <span class="card-icon">💡</span>
+        <h3 class="card-title" data-en>The Insight</h3>
+        <h3 class="card-title" data-zh>核心洞察</h3>
+        <p class="card-body" data-en>
+          The best candidates aren't searching — they're already employed at competitors. The solution: map the entire 108-person ecosystem, identify NAND controller firm insiders, and trigger a referral chain from a single cold-call breakthrough.
+        </p>
+        <p class="card-body" data-zh>
+          最優秀的候選人不在找工作——他們都在競爭對手內部。解決方案：建立108人生態系地圖，鎖定NAND控制器廠內部優秀員工，用一通Cold Call引爆Referral連鎖效應。
+        </p>
+      </div>
+      <div class="summary-card full-width">
+        <h3 class="card-title" data-en>Quantified Results</h3>
+        <h3 class="card-title" data-zh>量化成果</h3>
+        <div class="result-grid">
+          <div class="result-item">
+            <div class="result-num" style="color: var(--accent3);" data-en>NT$1.8M</div>
+            <div class="result-num" style="color: var(--accent3);" data-zh>NT$180萬</div>
+            <div class="result-desc" data-en>Single Quarter Revenue<br>Intern All-Time Record</div>
+            <div class="result-desc" data-zh>單季業績<br>實習生歷史最高紀錄</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num" style="color: var(--accent);">60%</div>
+            <div class="result-desc" data-en>Cost Reduction vs<br>External Headhunters</div>
+            <div class="result-desc" data-zh>成本降低<br>對比外部獵頭</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num" style="color: var(--accent4);">25 <span style="font-size:20px">days</span></div>
+            <div class="result-desc" data-en>Avg Placement Time<br>(vs 90-day industry avg)</div>
+            <div class="result-desc" data-zh>平均成交天數<br>(vs 行業90天)</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num" style="color: var(--accent2);">2.67×</div>
+            <div class="result-desc" data-en>ROI<br>Revenue / Cost</div>
+            <div class="result-desc" data-zh>投資回報率<br>收入/成本</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── INDUSTRY LANDSCAPE ── -->
+<section id="landscape">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-tag" data-en>02 — Industry Landscape</span>
+      <span class="section-tag" data-zh>02 — 產業競爭全景</span>
+      <h2 class="section-title" data-en>SSD/FTL Firmware<br>Talent Ecosystem 2024</h2>
+      <h2 class="section-title" data-zh>SSD/FTL韌體<br>人才生態系 2024</h2>
+    </div>
+
+    <div class="landscape-grid fade-in">
+      <div>
+        <div class="salary-tiers">
+          <div class="tier tier-1">
+            <div class="tier-level" data-en>Level 1</div>
+            <div class="tier-level" data-zh>Level 1</div>
+            <div class="tier-info">
+              <div class="tier-name" data-en>Non-Semiconductor Fresh Graduate</div>
+              <div class="tier-name" data-zh>非半導體碩士新鮮人</div>
+              <div class="tier-sub" data-en>Entry-level engineers</div>
+              <div class="tier-sub" data-zh>入門工程師</div>
+            </div>
+            <div class="tier-salary">
+              65k × 12
+              <span class="annual">NT$780K / yr</span>
+            </div>
+          </div>
+          <div class="tier tier-2">
+            <div class="tier-level" data-en>Level 2</div>
+            <div class="tier-level" data-zh>Level 2</div>
+            <div class="tier-info">
+              <div class="tier-name" data-en>NAND Controller Leader</div>
+              <div class="tier-name" data-zh>NAND控制器龍頭</div>
+              <div class="tier-sub" data-en>Key competitor – salary advantage</div>
+              <div class="tier-sub" data-zh>主要競爭者 – 薪資優勢</div>
+            </div>
+            <div class="tier-salary" style="color: var(--accent4)">
+              78–85k × 12
+              <span class="annual">NT$1.01–1.1M / yr</span>
+            </div>
+          </div>
+          <div class="tier tier-3">
+            <div class="tier-level" data-en>Level 3</div>
+            <div class="tier-level" data-zh>Level 3</div>
+            <div class="tier-info">
+              <div class="tier-name" data-en>DRAM Solutions Leader (Target Client)</div>
+              <div class="tier-name" data-zh>DRAM解決方案領導廠 (目標客戶)</div>
+              <div class="tier-sub" data-en>90k × 14 + RSU – our winning offer</div>
+              <div class="tier-sub" data-zh>90k保14 + RSU股票 – 我們的成交方案</div>
+            </div>
+            <div class="tier-salary" style="color: var(--accent3)">
+              90k × 14 + RSU
+              <span class="annual">NT$1.33M / yr</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px" data-en>Key Competitors</p>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px" data-zh>主要競爭對手</p>
+          <div class="competitor-chips">
+            <div class="chip" data-en>🥇 Phison – Salary Edge</div>
+            <div class="chip" data-zh>🥇 群聯 – 薪資優勢</div>
+            <div class="chip" data-en>🥈 Realtek – High Tech Barrier</div>
+            <div class="chip" data-zh>🥈 瑞昱 – 技術門檻高</div>
+            <div class="chip" data-en>🥉 MediaTek – Fierce Competition</div>
+            <div class="chip" data-zh>🥉 聯發科 – 競爭強度極高</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-chart">
+        <div class="flow-title" data-en>Talent Flow Paths — Hsinchu Science Park</div>
+        <div class="flow-title" data-zh>人才流動路徑 — 新竹科學園區</div>
+
+        <div class="flow-node">
+          <div class="flow-node-icon" style="background:rgba(0,212,255,0.1)">🏭</div>
+          <div class="flow-node-text">
+            <div class="name" data-en>Hsinchu Science Park – Internal Flow</div>
+            <div class="name" data-zh>新竹科學園區 – 內部流動</div>
+            <div class="detail" data-en>Most dominant movement corridor</div>
+            <div class="detail" data-zh>主要人才移動走廊</div>
+          </div>
+          <div class="flow-pct" style="color:var(--accent)">80%</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node">
+          <div class="flow-node-icon" style="background:rgba(245,158,11,0.1)">💼</div>
+          <div class="flow-node-text">
+            <div class="name" data-en>Systems House → Semiconductor</div>
+            <div class="name" data-zh>系統廠 → 半導體廠轉職</div>
+            <div class="detail" data-en>Career upgrade path</div>
+            <div class="detail" data-zh>職涯升級路徑</div>
+          </div>
+          <div class="flow-pct" style="color:var(--accent4)">15%</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node">
+          <div class="flow-node-icon" style="background:rgba(124,58,237,0.1)">🗺️</div>
+          <div class="flow-node-text">
+            <div class="name" data-en>Cross-Region Relocation</div>
+            <div class="name" data-zh>跨區調動</div>
+            <div class="detail" data-en>Taichung / Tainan</div>
+            <div class="detail" data-zh>台中 / 台南</div>
+          </div>
+          <div class="flow-pct" style="color:var(--accent2)">5%</div>
+        </div>
+
+        <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border)">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px" data-en>Salary Jump Achieved</p>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px" data-zh>成功達成薪資跳幅</p>
+          <div style="display:flex;align-items:baseline;gap:12px">
+            <span style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;letter-spacing:-2px;color:var(--accent3)">+44%</span>
+            <div>
+              <div style="font-size:14px;color:var(--text-muted)" data-en>Average salary increase</div>
+              <div style="font-size:14px;color:var(--text-muted)" data-zh>平均薪資增幅</div>
+              <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim)" data-en>80k×12 → 90k×14 (+NT$350K per hire)</div>
+              <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim)" data-zh>80k保12 → 90k保14 (每人+NT$35萬)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── METHODOLOGY ── -->
+<section id="methodology">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-tag" data-en>03 — Methodology</span>
+      <span class="section-tag" data-zh>03 — 策略方法論</span>
+      <h2 class="section-title" data-en>Three-Phase<br>Funnel Optimization</h2>
+      <h2 class="section-title" data-zh>三階段<br>漏斗優化框架</h2>
+    </div>
+
+    <div class="phase-grid fade-in">
+      <div class="phase-card">
+        <div class="phase-num" data-en>Phase 01</div>
+        <div class="phase-num" data-zh>階段 01</div>
+        <h3 class="phase-title" data-en>Market Mapping</h3>
+        <h3 class="phase-title" data-zh>市場映射</h3>
+        <p class="phase-desc" data-en>Built a 108-person database covering the entire SSD/FTL firmware talent ecosystem in Taiwan — including skills matrices, salary data, geographic distribution, and company affiliations.</p>
+        <p class="phase-desc" data-zh>建立涵蓋全台SSD/FTL韌體人才生態系的108人完整數據庫，包括技能矩陣、薪資分層、地理分布和公司隸屬。</p>
+        <div class="phase-items">
+          <div class="phase-item" data-en>60% Catch-up sourcing (65 people)</div>
+          <div class="phase-item" data-zh>60% 快速應對 Sourcing (65人)</div>
+          <div class="phase-item" data-en>30% Market intelligence (32 people)</div>
+          <div class="phase-item" data-zh>30% 市場情報建構 (32人)</div>
+          <div class="phase-item" data-en>10% High-potential pre-screen (11 people)</div>
+          <div class="phase-item" data-zh>10% 核心人才預篩 (11人)</div>
+        </div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num" data-en>Phase 02</div>
+        <div class="phase-num" data-zh>階段 02</div>
+        <h3 class="phase-title" data-en>Breakthrough Sourcing</h3>
+        <h3 class="phase-title" data-zh>突破性 Sourcing</h3>
+        <p class="phase-desc" data-en>Cold-called directly into NAND controller firm's firmware team. The first conversion triggered a 1.8× referral multiplier — every successful hire brought an average of 1.8 new high-quality leads.</p>
+        <p class="phase-desc" data-zh>持續Cold Call滲透NAND控制器廠韌體團隊，首位突破引爆1.8倍Referral乘數效應，每成功一人平均帶來1.8個新推薦。</p>
+        <div class="phase-items">
+          <div class="phase-item" data-en>🥇 Cold Call: 100% conversion (4/4)</div>
+          <div class="phase-item" data-zh>🥇 Cold Call: 100%轉化率 (4/4)</div>
+          <div class="phase-item" data-en>🥈 Referral chain: 50% conversion (2/4)</div>
+          <div class="phase-item" data-zh>🥈 Referral連鎖: 50%轉化率 (2/4)</div>
+          <div class="phase-item" data-en>❌ LinkedIn / 104: 0% conversion</div>
+          <div class="phase-item" data-zh>❌ LinkedIn / 104: 0%轉化率</div>
+        </div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num" data-en>Phase 03</div>
+        <div class="phase-num" data-zh>階段 03</div>
+        <h3 class="phase-title" data-en>Closing Strategy</h3>
+        <h3 class="phase-title" data-zh>Closing 策略</h3>
+        <p class="phase-desc" data-en>Engineered a total compensation package that beat market anchors on every dimension: base salary, bonus months, RSU equity, and Hsinchu relocation support.</p>
+        <p class="phase-desc" data-zh>設計全方位薪酬方案，在每個維度都超越市場錨點：底薪、保障月數、RSU股票、新竹租屋補助，全面突破心理防線。</p>
+        <div class="phase-items">
+          <div class="phase-item" data-en>Salary anchor: 85k → 90k (+5.9%)</div>
+          <div class="phase-item" data-zh>薪資錨點: 85k → 90k (+5.9%)</div>
+          <div class="phase-item" data-en>Benefits: 14-month guarantee + RSU</div>
+          <div class="phase-item" data-zh>福利包: 保14個月 + RSU股票</div>
+          <div class="phase-item" data-en>Career path: FTL → SSD Architect → Lead</div>
+          <div class="phase-item" data-zh>職涯路徑: FTL → SSD架構師 → Lead</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sourcing Channel Matrix -->
+    <div class="channel-matrix fade-in stagger-2" style="margin-top:40px">
+      <div class="matrix-header">
+        <span data-en>Channel</span><span data-zh>渠道</span>
+        <span data-en>Sourced</span><span data-zh>觸達</span>
+        <span data-en>Interviewed</span><span data-zh>面試</span>
+        <span data-en>Hired</span><span data-zh>成交</span>
+        <span data-en>Conversion Rate</span><span data-zh>轉化率</span>
+      </div>
+      <div class="matrix-row">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(16,185,129,0.15)">📞</div>
+          <div>
+            <div class="ch-name" data-en>Cold Call</div>
+            <div class="ch-name" data-zh>Cold Call 主動電話</div>
+            <div class="ch-sub" data-en>Direct NAND controller firm outreach</div>
+            <div class="ch-sub" data-zh>直攻NAND控制器廠內部</div>
+          </div>
+        </div>
+        <div class="matrix-val">—</div>
+        <div class="matrix-val">4</div>
+        <div class="matrix-val" style="color:var(--accent3)">4</div>
+        <div class="rate-bar-wrap">
+          <div class="rate-bar"><div class="rate-fill" style="width:0%;background:var(--accent3)" data-width="100"></div></div>
+          <span class="rate-pct" style="color:var(--accent3)">100%</span>
+        </div>
+      </div>
+      <div class="matrix-row">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(0,212,255,0.1)">🔗</div>
+          <div>
+            <div class="ch-name" data-en>Referral Chain</div>
+            <div class="ch-name" data-zh>Referral 連鎖推薦</div>
+            <div class="ch-sub" data-en>Colleague & alumni network</div>
+            <div class="ch-sub" data-zh>同事 / 學長推薦網絡</div>
+          </div>
+        </div>
+        <div class="matrix-val">8</div>
+        <div class="matrix-val">4</div>
+        <div class="matrix-val" style="color:var(--accent)">2</div>
+        <div class="rate-bar-wrap">
+          <div class="rate-bar"><div class="rate-fill" style="width:0%;background:var(--accent)" data-width="50"></div></div>
+          <span class="rate-pct" style="color:var(--accent)">50%</span>
+        </div>
+      </div>
+      <div class="matrix-row">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(255,255,255,0.05)">💼</div>
+          <div>
+            <div class="ch-name" data-en>LinkedIn Boolean</div>
+            <div class="ch-name" data-zh>LinkedIn Boolean 搜尋</div>
+            <div class="ch-sub">"SSD firmware" OR "FTL algorithm" AND "C"</div>
+          </div>
+        </div>
+        <div class="matrix-val">24</div>
+        <div class="matrix-val">4</div>
+        <div class="matrix-val" style="color:var(--text-dim)">0</div>
+        <div class="rate-bar-wrap">
+          <div class="rate-bar"><div class="rate-fill" style="width:0%;background:var(--text-dim)" data-width="0"></div></div>
+          <span class="rate-pct" style="color:var(--text-dim)">0%</span>
+        </div>
+      </div>
+      <div class="matrix-row">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(255,255,255,0.05)">📋</div>
+          <div>
+            <div class="ch-name" data-en>104 Job Board</div>
+            <div class="ch-name" data-zh>104 職缺網</div>
+            <div class="ch-sub" data-en>Traditional posting channel</div>
+            <div class="ch-sub" data-zh>傳統被動招聘渠道</div>
+          </div>
+        </div>
+        <div class="matrix-val">65</div>
+        <div class="matrix-val">0</div>
+        <div class="matrix-val" style="color:var(--text-dim)">0</div>
+        <div class="rate-bar-wrap">
+          <div class="rate-bar"><div class="rate-fill" style="width:0%;background:var(--text-dim)" data-width="0"></div></div>
+          <span class="rate-pct" style="color:var(--text-dim)">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── DASHBOARD ── -->
+<section id="dashboard">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-tag" data-en>04 — Analytics Dashboard</span>
+      <span class="section-tag" data-zh>04 — 數據分析儀表板</span>
+      <h2 class="section-title" data-en>8 Core Metrics<br>at a Glance</h2>
+      <h2 class="section-title" data-zh>8大核心指標<br>一覧</h2>
+    </div>
+
+    <div class="dash-grid fade-in">
+
+      <!-- KPI cards -->
+      <div class="dash-card col-4">
+        <div class="dash-label" data-en>Total Revenue</div>
+        <div class="dash-label" data-zh>總業績</div>
+        <div class="dash-big" style="color:var(--accent3)">NT$1.8M</div>
+        <div class="dash-sub" data-en>Single quarter (intern all-time record)</div>
+        <div class="dash-sub" data-zh>單季 (實習生歷史最高)</div>
+        <div class="dash-trend trend-up">↑ +320% vs avg top-3</div>
+      </div>
+
+      <div class="dash-card col-4">
+        <div class="dash-label" data-en>Hire Conversion Rate</div>
+        <div class="dash-label" data-zh>核心人才轉化率</div>
+        <div class="dash-big" style="color:var(--accent)">67%</div>
+        <div class="dash-sub" data-en>Qualified pipeline → signed offer</div>
+        <div class="dash-sub" data-zh>合格管道 → 簽約成交</div>
+        <div class="dash-trend trend-up">↑ 13.4× industry avg (5%)</div>
+      </div>
+
+      <div class="dash-card col-4">
+        <div class="dash-label" data-en>Avg Days to Placement</div>
+        <div class="dash-label" data-zh>平均成交天數</div>
+        <div class="dash-big" style="color:var(--accent4)">25</div>
+        <div class="dash-sub" data-en>Days per successful hire</div>
+        <div class="dash-sub" data-zh>天/每位成功成交</div>
+        <div class="dash-trend trend-up">↑ 72% faster than headhunters</div>
+      </div>
+
+      <!-- Funnel -->
+      <div class="dash-card col-6">
+        <div class="dash-label" data-en>Recruitment Funnel Conversion</div>
+        <div class="dash-label" data-zh>招聘漏斗轉化率</div>
+        <div class="funnel" style="margin-top:16px">
+          <div class="funnel-step">
+            <div class="funnel-label" data-en>Screened</div>
+            <div class="funnel-label" data-zh>篩選</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="width:100%;background:rgba(0,212,255,0.15);color:var(--accent)">108</div>
+            </div>
+            <div class="funnel-count"></div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-label" data-en>Interviewed</div>
+            <div class="funnel-label" data-zh>面試</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="width:0%;background:rgba(0,212,255,0.3);color:var(--accent)" data-width="7.4">7.4%</div>
+            </div>
+            <div class="funnel-count" style="color:var(--accent)">8</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-label" data-en>Offered</div>
+            <div class="funnel-label" data-zh>發 Offer</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="width:0%;background:rgba(0,212,255,0.5);color:var(--accent)" data-width="5.6">5.6%</div>
+            </div>
+            <div class="funnel-count" style="color:var(--accent)">6</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-label" data-en>Hired</div>
+            <div class="funnel-label" data-zh>成交</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="width:0%;background:var(--accent3);color:#000" data-width="3.7">3.7%</div>
+            </div>
+            <div class="funnel-count" style="color:var(--accent3)">4</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills heatmap -->
+      <div class="dash-card col-6">
+        <div class="dash-label" data-en>Required Skill Stack (Demand Score)</div>
+        <div class="dash-label" data-zh>核心技能需求熱圖</div>
+        <div class="skills-grid" style="margin-top:16px">
+          <div class="skill-item">
+            <div class="skill-name-row">
+              <span class="skill-name">C Language</span>
+              <span class="skill-score" style="color:var(--accent3)">10/10</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" style="width:0%" data-width="100"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row">
+              <span class="skill-name">SSD Firmware</span>
+              <span class="skill-score" style="color:var(--accent)">8/10</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" style="width:0%" data-width="80"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row">
+              <span class="skill-name">Linux Driver</span>
+              <span class="skill-score" style="color:var(--accent)">7/10</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" style="width:0%" data-width="70"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row">
+              <span class="skill-name">FTL Algorithm</span>
+              <span class="skill-score" style="color:var(--accent4)">6/10</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" style="width:0%" data-width="60"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row">
+              <span class="skill-name">NAND Flash</span>
+              <span class="skill-score" style="color:var(--accent4)">6/10</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" style="width:0%" data-width="60"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row">
+              <span class="skill-name">Error Correction</span>
+              <span class="skill-score" style="color:var(--text-muted)">5/10</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" style="width:0%" data-width="50"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Geo distribution -->
+      <div class="dash-card col-6">
+        <div class="dash-label" data-en>Talent Geographic Distribution — Hsinchu</div>
+        <div class="dash-label" data-zh>人才地理熱力圖 — 新竹</div>
+        <div class="geo-items" style="margin-top:20px">
+          <div class="geo-item">
+            <div class="geo-label" data-en>NAND Firm Vicinity</div>
+            <div class="geo-label" data-zh>NAND控制器廠周邊</div>
+            <div class="geo-bar-wrap"><div class="geo-bar" style="width:0%" data-width="42"></div></div>
+            <div class="geo-pct">42%</div>
+          </div>
+          <div class="geo-item">
+            <div class="geo-label" data-en>Science Park East</div>
+            <div class="geo-label" data-zh>科學園區東區</div>
+            <div class="geo-bar-wrap"><div class="geo-bar" style="width:0%" data-width="38"></div></div>
+            <div class="geo-pct">38%</div>
+          </div>
+          <div class="geo-item">
+            <div class="geo-label" data-en>Science Park West</div>
+            <div class="geo-label" data-zh>科學園區西區</div>
+            <div class="geo-bar-wrap"><div class="geo-bar" style="width:0%" data-width="15"></div></div>
+            <div class="geo-pct">15%</div>
+          </div>
+          <div class="geo-item">
+            <div class="geo-label" data-en>Other</div>
+            <div class="geo-label" data-zh>其他</div>
+            <div class="geo-bar-wrap"><div class="geo-bar" style="width:0%" data-width="5"></div></div>
+            <div class="geo-pct">5%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROI Bar Chart -->
+      <div class="dash-card col-6">
+        <div class="dash-label" data-en>Cost per Hire — Internal vs Headhunter</div>
+        <div class="dash-label" data-zh>每人招聘成本對比</div>
+        <div style="margin-top:20px">
+          <div style="display:flex;gap:24px;align-items:flex-end;height:150px;margin-bottom:16px">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%">
+              <div style="flex:1;width:100%;display:flex;align-items:flex-end">
+                <div style="width:100%;height:0%;background:linear-gradient(180deg,var(--accent3),rgba(16,185,129,0.4));border-radius:6px 6px 0 0;transition:height 1.5s cubic-bezier(.16,1,.3,1)" data-height="39" class="roi-anim"></div>
+              </div>
+              <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-align:center;text-transform:uppercase" data-en>This Strategy</div>
+              <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-align:center;text-transform:uppercase" data-zh>本次策略</div>
+              <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--accent3)">NT$450K</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%">
+              <div style="flex:1;width:100%;display:flex;align-items:flex-end">
+                <div style="width:100%;height:0%;background:linear-gradient(180deg,rgba(248,113,113,0.8),rgba(248,113,113,0.2));border-radius:6px 6px 0 0;transition:height 1.5s cubic-bezier(.16,1,.3,1)" data-height="100" class="roi-anim"></div>
+              </div>
+              <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-align:center;text-transform:uppercase" data-en>Ext. Headhunter</div>
+              <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-align:center;text-transform:uppercase" data-zh>外部獵頭</div>
+              <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#f87171">NT$1.15M</div>
+            </div>
+          </div>
+          <div style="padding:16px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">
+            <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:4px" data-en>Total Savings (4 hires)</div>
+            <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:4px" data-zh>總節省金額 (4位成交)</div>
+            <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--accent3);letter-spacing:-1px">NT$2.8M <span style="font-size:16px;color:var(--text-muted);font-weight:400">saved</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── BUSINESS IMPACT ── -->
+<section id="impact">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-tag" data-en>05 — Business Impact</span>
+      <span class="section-tag" data-zh>05 — 商業成果全景</span>
+      <h2 class="section-title" data-en>Multi-Dimensional<br>Performance</h2>
+      <h2 class="section-title" data-zh>多維度<br>績效評估</h2>
+    </div>
+
+    <div class="impact-grid fade-in">
+      <div class="impact-card financial">
+        <span class="impact-icon">💰</span>
+        <h3 class="impact-title" data-en>Financial Outcomes</h3>
+        <h3 class="impact-title" data-zh>財務成果</h3>
+        <div class="impact-stats">
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Quarter Revenue</span>
+            <span class="stat-label" data-zh>單季業績</span>
+            <span class="stat-val" style="color:var(--accent3)">NT$1.8M</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Labor Cost Saved</span>
+            <span class="stat-label" data-zh>人力成本節省</span>
+            <span class="stat-val">NT$1.2M</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Cost per Hire</span>
+            <span class="stat-label" data-zh>每人招聘成本</span>
+            <span class="stat-val">NT$450K</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>ROI Multiple</span>
+            <span class="stat-label" data-zh>投資回報率</span>
+            <span class="stat-val" style="color:var(--accent3)">2.67×</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="impact-card efficiency">
+        <span class="impact-icon">⚡</span>
+        <h3 class="impact-title" data-en>Efficiency Outcomes</h3>
+        <h3 class="impact-title" data-zh>效率成果</h3>
+        <div class="impact-stats">
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Cycle Time Reduction</span>
+            <span class="stat-label" data-zh>招聘週期壓縮</span>
+            <span class="stat-val" style="color:var(--accent)">-50%</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Conversion vs Market</span>
+            <span class="stat-label" data-zh>轉化率 vs 市場</span>
+            <span class="stat-val">13.4×</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Avg Screening Time</span>
+            <span class="stat-label" data-zh>平均篩選時間</span>
+            <span class="stat-val">25 days</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Client NPS</span>
+            <span class="stat-label" data-zh>客戶滿意度</span>
+            <span class="stat-val" style="color:var(--accent)">10/10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="impact-card quality">
+        <span class="impact-icon">🎯</span>
+        <h3 class="impact-title" data-en>Quality Benchmarks</h3>
+        <h3 class="impact-title" data-zh>品質基準</h3>
+        <div class="impact-stats">
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Offer Acceptance Rate</span>
+            <span class="stat-label" data-zh>Offer 接受率</span>
+            <span class="stat-val" style="color:var(--accent4)">67%</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Avg Salary Uplift</span>
+            <span class="stat-label" data-zh>平均薪資跳幅</span>
+            <span class="stat-val">+44%</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Intern Record Broken</span>
+            <span class="stat-label" data-zh>打破實習生紀錄</span>
+            <span class="stat-val" style="color:var(--accent4)">10-Year</span>
+          </div>
+          <div class="impact-stat">
+            <span class="stat-label" data-en>Roles Filled / Target</span>
+            <span class="stat-label" data-zh>職缺完成率</span>
+            <span class="stat-val" style="color:var(--accent4)">4/4 (100%)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strategy Assets -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:40px;margin-top:16px;position:relative;overflow:hidden" class="fade-in stagger-2">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent2),transparent)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+        <div>
+          <h3 class="impact-title" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px" data-en>Strategic Assets Created</h3>
+          <h3 class="impact-title" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px" data-zh>策略資產建立</h3>
+          <p style="font-size:14px;color:var(--text-muted)" data-en>Reusable frameworks and datasets built during this engagement</p>
+          <p style="font-size:14px;color:var(--text-muted)" data-zh>本案建立的可複製框架與數據資產</p>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);padding:8px 16px;border-radius:999px;white-space:nowrap" data-en>Scalable → All Tech Verticals</div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);padding:8px 16px;border-radius:999px;white-space:nowrap" data-zh>適用所有科技垂直領域</div>
+      </div>
+      <div class="assets-grid" style="margin-top:32px">
+        <div class="asset-item">
+          <div class="asset-num">108</div>
+          <div class="asset-desc" data-en>Person SSD/FTL talent database with 18-variable profiles</div>
+          <div class="asset-desc" data-zh>人 SSD/FTL 人才庫，含18個變數完整檔案</div>
+        </div>
+        <div class="asset-item">
+          <div class="asset-num" style="color:var(--accent)">1</div>
+          <div class="asset-desc" data-en>Validated NAND→DRAM talent migration pathway for future use</div>
+          <div class="asset-desc" data-zh>驗證NAND→DRAM人才流動路徑，供未來複製</div>
+        </div>
+        <div class="asset-item">
+          <div class="asset-num" style="color:var(--accent4)">SOP</div>
+          <div class="asset-desc" data-en>Cold Call + Referral methodology packaged for replication</div>
+          <div class="asset-desc" data-zh>Cold Call + Referral 標準化方法論，可直接複製</div>
+        </div>
+        <div class="asset-item">
+          <div class="asset-num" style="color:var(--accent2)">Map</div>
+          <div class="asset-desc" data-en>Hsinchu Science Park talent geographic distribution atlas</div>
+          <div class="asset-desc" data-zh>新竹竹科人才地理分布圖，精確到廠區</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SOP ── -->
+<section id="sop">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-tag" data-en>06 — Scalable Framework</span>
+      <span class="section-tag" data-zh>06 — 可複製方法論</span>
+      <h2 class="section-title" data-en>Scarce Tech Talent<br>Acquisition SOP</h2>
+      <h2 class="section-title" data-zh>稀缺技術人才<br>3步獲取SOP</h2>
+      <p class="section-desc" data-en>A repeatable 3-step system applicable to any constrained technical talent pool.</p>
+      <p class="section-desc" data-zh>可重複的3步系統，適用於任何稀缺技術人才池。</p>
+    </div>
+
+    <div class="sop-steps fade-in">
+      <div class="sop-step">
+        <div class="sop-step-num">01</div>
+        <div class="sop-step-tag" data-en>Step 01</div>
+        <div class="sop-step-tag" data-zh>步驟 01</div>
+        <h3 class="sop-step-title" data-en>Industry Knowledge Base</h3>
+        <h3 class="sop-step-title" data-zh>產業知識庫建設</h3>
+        <p class="sop-step-desc" data-en>Map 100+ candidates to understand the full ecosystem before a single outreach call is made.</p>
+        <p class="sop-step-desc" data-zh>主動聯繫前先映射100+候選人，全面理解生態系。</p>
+        <div class="sop-bullets">
+          <div class="sop-bullet" data-en>Skills matrix × seniority × company</div>
+          <div class="sop-bullet" data-zh>技能矩陣 × 資深度 × 公司</div>
+          <div class="sop-bullet" data-en>Salary benchmarking by tier</div>
+          <div class="sop-bullet" data-zh>分層薪資基準建立</div>
+          <div class="sop-bullet" data-en>Geographic density mapping</div>
+          <div class="sop-bullet" data-zh>地理密度分布圖</div>
+        </div>
+      </div>
+      <div class="sop-step">
+        <div class="sop-step-num">02</div>
+        <div class="sop-step-tag" data-en>Step 02</div>
+        <div class="sop-step-tag" data-zh>步驟 02</div>
+        <h3 class="sop-step-title" data-en>Breakthrough + Chain Effect</h3>
+        <h3 class="sop-step-title" data-zh>突破 + 連鎖效應</h3>
+        <p class="sop-step-desc" data-en>Target one high-value insider at the key competitor. Their conversion triggers 1.8× average referral multiplier.</p>
+        <p class="sop-step-desc" data-zh>鎖定關鍵競爭對手一位高價值內部人才，成功後引爆1.8倍平均推薦乘數。</p>
+        <div class="sop-bullets">
+          <div class="sop-bullet" data-en>Direct Cold Call → competitor insider</div>
+          <div class="sop-bullet" data-zh>Cold Call直攻 → 競爭對手內部人才</div>
+          <div class="sop-bullet" data-en>First success → referral chain activated</div>
+          <div class="sop-bullet" data-zh>首次成功 → 推薦連鎖啟動</div>
+          <div class="sop-bullet" data-en>Each hire → 2.3 new warm leads</div>
+          <div class="sop-bullet" data-zh>每位成交 → 2.3個新推薦</div>
+        </div>
+      </div>
+      <div class="sop-step">
+        <div class="sop-step-num">03</div>
+        <div class="sop-step-tag" data-en>Step 03</div>
+        <div class="sop-step-tag" data-zh>步驟 03</div>
+        <h3 class="sop-step-title" data-en>Data-Driven Validation</h3>
+        <h3 class="sop-step-title" data-zh>數據驅動驗證</h3>
+        <p class="sop-step-desc" data-en>Track 6 core KPIs in real time. Iterate channel allocation based on conversion data, not intuition.</p>
+        <p class="sop-step-desc" data-zh>即時追蹤6大KPI，基於轉化數據而非直覺調整渠道配置。</p>
+        <div class="sop-bullets">
+          <div class="sop-bullet" data-en>Conversion rate | ROI | Cycle time</div>
+          <div class="sop-bullet" data-zh>轉化率 | ROI | 招聘週期</div>
+          <div class="sop-bullet" data-en>Cost per hire | Quality score | NPS</div>
+          <div class="sop-bullet" data-zh>成本/人 | 品質分數 | 滿意度</div>
+          <div class="sop-bullet" data-en>A/B channel testing framework</div>
+          <div class="sop-bullet" data-zh>A/B 渠道測試框架</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px" class="fade-in stagger-2">
+      <p style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px" data-en>Applicable Technical Domains</p>
+      <p style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px" data-zh>適用技術垂直領域</p>
+      <div class="applicable-tags">
+        <span class="app-tag" data-en>SSD/FTL Firmware</span>
+        <span class="app-tag" data-zh>SSD/FTL韌體</span>
+        <span class="app-tag" data-en>AI Inference Chips</span>
+        <span class="app-tag" data-zh>AI推理晶片</span>
+        <span class="app-tag" data-en>Network Drivers</span>
+        <span class="app-tag" data-zh>網通驅動</span>
+        <span class="app-tag" data-en>Power Management IC</span>
+        <span class="app-tag" data-zh>電源管理IC</span>
+        <span class="app-tag" data-en>Security Chips</span>
+        <span class="app-tag" data-zh>安全晶片</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Social proof section removed -->
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">Recruitment<span style="color:var(--accent)"> Analytics</span></div>
+  <div class="footer-note" data-en>Recruitment Analytics · SSD/FTL Talent Acquisition Case Study · 2024</div>
+  <div class="footer-note" data-zh>招聘分析 · SSD/FTL人才獲取案例 · 2024</div>
+  <div class="footer-links">
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+    <a href="#summary" data-en>Back to Top</a>
+    <a href="#summary" data-zh>回到頂部</a>
+  </div>
+</footer>
+
+<script>
+// ── LANGUAGE TOGGLE ──
+function setLang(lang) {
+  document.body.classList.toggle('zh', lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+  
+  // Update nav links visibility for zh
+  document.querySelectorAll('.nav-links a[data-en]').forEach(a => {
+    a.style.display = lang === 'zh' ? 'none' : '';
+  });
+  document.querySelectorAll('.nav-links a[data-zh]').forEach(a => {
+    a.style.display = lang === 'zh' ? '' : 'none';
+  });
+}
+
+// ── SCROLL ANIMATIONS ──
+const fadeEls = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      
+      // Trigger bar animations
+      entry.target.querySelectorAll('[data-width]').forEach(bar => {
+        setTimeout(() => {
+          bar.style.width = bar.dataset.width + '%';
+        }, 200);
+      });
+
+      // Trigger height animations
+      entry.target.querySelectorAll('.roi-anim[data-height]').forEach(bar => {
+        setTimeout(() => {
+          bar.style.height = bar.dataset.height + '%';
+        }, 200);
+      });
+    }
+  });
+}, { threshold: 0.1 });
+
+fadeEls.forEach(el => observer.observe(el));
+
+// Also trigger global bar animations when dashboard scrolls into view
+const dashSection = document.getElementById('dashboard');
+const dashObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('[data-width]').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+      document.querySelectorAll('.roi-anim[data-height]').forEach(bar => {
+        bar.style.height = bar.dataset.height + '%';
+      });
+    }
+  });
+}, { threshold: 0.1 });
+dashObserver.observe(dashSection);
+
+// ── COUNTER ANIMATION ──
+function animateCounter(el, target, duration = 1800) {
+  const start = performance.now();
+  const update = (now) => {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target);
+    if (progress < 1) requestAnimationFrame(update);
+    else el.textContent = target;
+  };
+  requestAnimationFrame(update);
+}
+
+// Trigger counters when hero is visible
+const heroMetrics = document.querySelectorAll('[data-count]');
+let countersRan = false;
+const counterObserver = new IntersectionObserver(() => {
+  if (countersRan) return;
+  countersRan = true;
+  heroMetrics.forEach(el => {
+    animateCounter(el, parseInt(el.dataset.count));
+  });
+}, { threshold: 0.5 });
+
+heroMetrics.forEach(el => counterObserver.observe(el));
+
+// ── NAV ACTIVE SCROLL ──
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY + 100;
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    const sectionHeight = section.offsetHeight;
+    if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.style.color = '';
+      });
+    }
+  });
+}, { passive: true });
+
+// ── INITIAL NAV LANG STATE ──
+document.querySelectorAll('.nav-links a[data-zh]').forEach(a => {
+  a.style.display = 'none';
+});
+</script>
+</body>
+</html>
